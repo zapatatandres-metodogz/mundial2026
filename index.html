@@ -1,0 +1,1599 @@
+<div id="wc26-app"></div>
+
+<style>
+  .wc26 {
+    --bg: #03122B;
+    --bg-gradient: radial-gradient(circle at top right, #045694 0%, #03122B 70%);
+    --surface: rgba(255, 255, 255, 0.03);
+    --surface-solid: #0A1B3A;
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --text: #F8FAFC;
+    --text-muted: #94A3B8;
+    --primary: #0A84FF;
+    --primary-hover: #3b9cff;
+    --accent: #F43056;
+    --success: #10B981;
+    --border: rgba(255, 255, 255, 0.08);
+    --radius-xl: 32px;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+    --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  .wc26 * { box-sizing: border-box; }
+  .wc26 h1, .wc26 h2, .wc26 h3, .wc26 h4 { margin: 0; font-weight: 800; letter-spacing: -0.02em; }
+  .wc26 p { margin: 0; }
+  .wc26 button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  .wc26 input, .wc26 select { font-family: inherit; }
+
+  /* Scrollbar */
+  .wc26 ::-webkit-scrollbar { width: 6px; height: 6px; }
+  .wc26 ::-webkit-scrollbar-track { background: transparent; }
+  .wc26 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+  /* Auth Screen */
+  .wc26__auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .wc26__auth-card { background: rgba(10, 27, 58, 0.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 48px 32px; width: 100%; max-width: 420px; text-align: center; box-shadow: var(--shadow-md); animation: wc26-fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  .wc26__auth-logo { font-size: 56px; margin-bottom: 24px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+  .wc26__auth-title { font-size: 32px; margin-bottom: 12px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .wc26__auth-copy { font-size: 16px; color: var(--text-muted); margin-bottom: 32px; }
+  .wc26__auth-status { padding: 12px; border-radius: var(--radius-md); font-size: 14px; margin-bottom: 16px; font-weight: 600; }
+  .wc26__auth-status--error { background: rgba(244, 48, 86, 0.15); color: #FFA3B5; border: 1px solid rgba(244, 48, 86, 0.3); }
+  .wc26__auth-status--success { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .wc26__auth-status--loading { background: rgba(255,255,255,0.05); color: white; animation: wc26-pulse 1.5s infinite; }
+  .wc26__email-input { width: 100%; padding: 18px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.25); font-size: 16px; color: white; outline: none; transition: all 0.2s; margin-bottom: 16px; text-align: center; }
+  .wc26__email-input:focus { border-color: var(--primary); background: rgba(0,0,0,0.5); box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2); }
+  .wc26__email-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* Buttons */
+  .wc26__btn { width: 100%; padding: 16px; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .wc26__btn:active { transform: scale(0.97); }
+  .wc26__btn--primary { background: linear-gradient(135deg, var(--primary), #0056b3); color: white; box-shadow: 0 4px 16px rgba(10, 132, 255, 0.4); border: 1px solid rgba(255,255,255,0.1); }
+  .wc26__btn--primary:hover { filter: brightness(1.1); box-shadow: 0 6px 24px rgba(10, 132, 255, 0.6); transform: translateY(-1px); }
+  .wc26__btn--ghost { background: transparent; color: var(--text-muted); }
+  .wc26__btn--ghost:hover { color: white; background: rgba(255,255,255,0.05); }
+  .wc26__btn--outline { border: 1px solid var(--border); color: white; background: rgba(255,255,255,0.02); backdrop-filter: blur(12px); }
+  .wc26__btn--outline:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.2); }
+
+  /* App Layout */
+  .wc26__app-container { display: flex; flex-direction: column; min-height: 100vh; }
+  .wc26__header { padding: 48px 24px 32px; text-align: center; position: relative; z-index: 10; }
+  .wc26__header::after { content: ''; position: absolute; bottom: 0; left: 15%; right: 15%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); }
+  .wc26__header-title { font-size: 36px; font-weight: 900; color: white; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 0.05em; text-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .wc26__stats { display: flex; justify-content: center; gap: 32px; }
+  .wc26__stat { display: flex; flex-direction: column; align-items: center; gap: 6px; background: rgba(0,0,0,0.25); padding: 12px 28px; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+  .wc26__stat span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+  .wc26__stat strong { font-size: 24px; color: var(--primary); font-weight: 900; text-shadow: 0 2px 8px rgba(10, 132, 255, 0.4); }
+
+  /* Tabs */
+  .wc26__tabs-container { position: sticky; top: 0; z-index: 20; background: rgba(3, 18, 43, 0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); padding: 16px 24px; border-bottom: 1px solid var(--border); }
+  .wc26__tabs { display: flex; background: rgba(0,0,0,0.4); padding: 6px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.05); max-width: 600px; margin: 0 auto; box-shadow: inset 0 2px 8px rgba(0,0,0,0.3); }
+  .wc26__tab { flex: 1; padding: 12px 16px; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--text-muted); transition: all 0.3s ease; }
+  .wc26__tab:hover:not(.is-active) { color: white; background: rgba(255,255,255,0.05); }
+  .wc26__tab.is-active { background: linear-gradient(135deg, var(--primary), #0056b3); color: white; box-shadow: 0 4px 12px rgba(10, 132, 255, 0.4); border: 1px solid rgba(255,255,255,0.1); }
+  
+  /* Panels */
+  .wc26__tab-panel { display: none; padding: 32px 24px; animation: wc26-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .wc26__tab-panel.is-active { display: block; }
+  
+  /* Filters */
+  .wc26__filters { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; gap: 10px; padding: 0 4px 12px; margin: 0 -4px 24px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.24) transparent; -webkit-overflow-scrolling: touch; }
+  .wc26__filters::-webkit-scrollbar { height: 6px; }
+  .wc26__filters::-webkit-scrollbar-track { background: transparent; }
+  .wc26__filters::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+  .wc26__filter-chip { flex: 0 0 auto; white-space: nowrap; padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-muted); transition: all 0.2s; backdrop-filter: blur(12px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .wc26__filter-chip:hover { color: white; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); transform: translateY(-1px); }
+  .wc26__filter-chip.is-active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 4px 16px rgba(244, 48, 86, 0.4); }
+  
+  /* Match Grids */
+  .wc26__date-group { margin-bottom: 48px; }
+  .wc26__date-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .wc26__date-title { font-size: 20px; color: white; display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .wc26__date-count { font-size: 12px; color: var(--text-muted); font-weight: 700; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.05); }
+  .wc26__matches-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); align-items: start; }
+  
+  /* Match Card */
+  .wc26__match-card { background: rgba(10, 27, 58, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: var(--radius-lg); padding: 24px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; gap: 24px; position: relative; overflow: hidden; min-width: 0; }
+  .wc26__match-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); opacity: 0; transition: opacity 0.4s; }
+  .wc26__match-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.6); border-color: rgba(255,255,255,0.15); background: rgba(10, 27, 58, 0.8); }
+  .wc26__match-card:hover::before { opacity: 1; }
+  
+  .wc26__match-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .wc26__status-pill { padding: 4px 12px; border-radius: 99px; font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .wc26__status-pill--played { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .wc26__status-pill--pending { background: rgba(255, 255, 255, 0.05); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); }
+  .wc26__status-pill--locked { background: rgba(244, 48, 86, 0.1); color: #FFA3B5; border: 1px solid rgba(244, 48, 86, 0.2); }
+  
+  /* Match layout structure */
+  .wc26__match-teams { display: grid; grid-template-columns: minmax(132px, 1fr) auto minmax(132px, 1fr); align-items: center; gap: 18px; }
+  .wc26__team-stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; text-align: center; padding-inline: 6px; }
+  .wc26__score-cluster { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .wc26__flag { width: 48px; height: 34px; border-radius: 6px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); background: #1e293b; transition: transform 0.3s; }
+  .wc26__match-card:hover .wc26__flag { transform: scale(1.05); box-shadow: 0 8px 16px rgba(0,0,0,0.5); }
+  .wc26__flag-sm { width: 28px; height: 20px; border-radius: 4px; object-fit: cover; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); }
+  .wc26__team-name { font-size: 14px; font-weight: 800; color: white; line-height: 1.15; overflow-wrap: normal; word-break: normal; white-space: normal; text-wrap: balance; }
+  
+  .wc26__score-input { width: 76px; height: 56px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14); background: rgba(4, 13, 33, 0.9); text-align: center; font-size: 24px; font-weight: 900; color: white; transition: all 0.2s; box-shadow: inset 0 2px 6px rgba(0,0,0,0.35); appearance: textfield; }
+  .wc26__score-input:focus { outline: none; border-color: var(--primary); background: rgba(10, 132, 255, 0.15); box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.2); }
+  .wc26__score-input:disabled { background: transparent; color: var(--text-muted); box-shadow: none; border-color: rgba(255,255,255,0.05); }
+  .wc26__score-input::-webkit-outer-spin-button, .wc26__score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .wc26__score-sep { font-size: 20px; font-weight: 700; color: rgba(255,255,255,0.2); padding: 0 4px; }
+  
+  .wc26__match-footer { font-size: 12px; color: var(--text-muted); text-align: center; display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  
+  .wc26__tiebreak { margin-top: 4px; padding-top: 16px; border-top: 1px dashed rgba(255,255,255,0.1); }
+  .wc26__tiebreak select { width: 100%; padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1); font-size: 14px; font-weight: 800; color: white; background: rgba(0,0,0,0.4); outline: none; transition: all 0.2s; appearance: none; cursor: pointer; text-align: center; }
+  .wc26__tiebreak select:focus { border-color: var(--accent); background: rgba(244, 48, 86, 0.1); box-shadow: 0 0 0 4px rgba(244, 48, 86, 0.2); }
+  .wc26__tiebreak select option { background: var(--surface-solid); color: white; text-align: left; }
+
+  /* Tables Grid */
+  .wc26__groups-grid { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .wc26__group-card { background: rgba(10, 27, 58, 0.6); backdrop-filter: blur(20px); border-radius: var(--radius-lg); padding: 28px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); overflow: hidden; transition: transform 0.3s; }
+  .wc26__group-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
+  .wc26__group-title { font-size: 24px; margin-bottom: 20px; color: white; display: flex; align-items: center; justify-content: space-between; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+  
+  .wc26__table-wrap { overflow-x: auto; margin: 0 -28px; padding: 0 28px; scrollbar-width: none; }
+  .wc26__table { width: 100%; min-width: 320px; border-collapse: separate; border-spacing: 0 8px; table-layout: fixed; }
+  .wc26__table th { text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 800; padding: 0 8px 10px; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--border); }
+  .wc26__table td { text-align: center; font-size: 15px; font-weight: 700; padding: 13px 10px; background: rgba(255,255,255,0.03); transition: background 0.2s; }
+  .wc26__table tr:hover td { background: rgba(255,255,255,0.08); }
+  .wc26__table tr td:first-child { border-top-left-radius: var(--radius-sm); border-bottom-left-radius: var(--radius-sm); text-align: center; font-weight: 900; color: rgba(255,255,255,0.5); }
+  .wc26__table tr td:last-child { border-top-right-radius: var(--radius-sm); border-bottom-right-radius: var(--radius-sm); color: white; font-size: 16px; font-weight: 900; }
+  .wc26__table th:nth-child(1), .wc26__table td:nth-child(1) { width: 38px; }
+  .wc26__table th:nth-child(2), .wc26__table td:nth-child(2) { text-align: left; width: auto; }
+  .wc26__table th:nth-child(3), .wc26__table td:nth-child(3),
+  .wc26__table th:nth-child(4), .wc26__table td:nth-child(4),
+  .wc26__table th:nth-child(5), .wc26__table td:nth-child(5) { width: 36px; }
+  
+  .wc26__team-cell { display: flex; align-items: center; gap: 12px; min-width: 0; font-weight: 800; color: white; }
+  .wc26__team-cell span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  
+  .wc26__table tbody tr:nth-child(1) td { background: linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, rgba(255,255,255,0.03) 100%); border-left: 3px solid var(--success); }
+  .wc26__table tbody tr:nth-child(2) td { background: linear-gradient(90deg, rgba(16, 185, 129, 0.1) 0%, rgba(255,255,255,0.03) 100%); border-left: 3px solid rgba(16, 185, 129, 0.5); }
+  .wc26__table tbody tr.is-third td { background: linear-gradient(90deg, rgba(10, 132, 255, 0.15) 0%, rgba(255,255,255,0.03) 100%); border-left: 3px solid var(--primary); }
+  .wc26__table tbody tr.is-eliminated td { opacity: 0.4; border-left: 3px solid transparent; }
+
+  .wc26__mobile-hint { display: none; }
+  
+  /* Footer */
+  .wc26__footer { padding: 40px 24px; background: rgba(0,0,0,0.4); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 24px; align-items: center; margin-top: auto; }
+  .wc26__footer-actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .wc26__footer-copy { font-size: 14px; color: var(--text-muted); text-align: center; font-weight: 700; letter-spacing: 0.05em; }
+  .wc26__import-label { cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0; }
+  .wc26__import-input { display: none; }
+
+  @keyframes wc26-fade-in { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+  @keyframes wc26-pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+  @media (max-width: 1180px) and (min-width: 641px) {
+    .wc26__matches-grid { grid-template-columns: minmax(0, 720px); justify-content: center; }
+    .wc26__match-card { padding: 22px 22px 20px; }
+    .wc26__team-stack { gap: 8px; }
+    .wc26__team-name { font-size: 13px; }
+    .wc26__match-teams { grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr); gap: 12px; }
+    .wc26__score-input { width: 70px; height: 52px; font-size: 22px; }
+    .wc26__score-cluster { gap: 10px; }
+  }
+
+  @media (max-width: 640px) {
+    .wc26 { border-radius: 0; }
+    .wc26__header { padding: 28px 16px 20px; }
+    .wc26__header::after { left: 8%; right: 8%; }
+    .wc26__header-title { font-size: 28px; margin-bottom: 18px; }
+    .wc26__stats { gap: 10px; width: 100%; }
+    .wc26__stat { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 18px; }
+    .wc26__stat span { font-size: 10px; letter-spacing: 0.08em; }
+    .wc26__stat strong { font-size: 20px; }
+    .wc26__auth-screen { padding: 0; }
+    .wc26__auth-card { min-height: 100vh; border-radius: 0; border: none; padding: 32px 20px 28px; background: transparent; backdrop-filter: none; box-shadow: none; display: flex; flex-direction: column; justify-content: center; }
+    .wc26__auth-logo { font-size: 48px; margin-bottom: 18px; }
+    .wc26__auth-title { font-size: 28px; }
+    .wc26__auth-copy { font-size: 15px; margin-bottom: 24px; }
+    .wc26__email-input { padding: 16px; }
+    .wc26__tabs-container { padding: 10px 12px; }
+    .wc26__tabs { background: rgba(0,0,0,0.28); padding: 4px; gap: 4px; max-width: none; width: 100%; }
+    .wc26__tab { min-width: 0; padding: 11px 8px; font-size: 12px; letter-spacing: 0.01em; }
+    .wc26__tab-panel { padding: 24px 14px; }
+    .wc26__filters { gap: 8px; padding-bottom: 10px; margin-bottom: 18px; }
+    .wc26__filter-chip { padding: 9px 14px; font-size: 13px; }
+    .wc26__mobile-hint { display: block; margin-top: -8px; margin-bottom: 16px; padding-left: 4px; font-size: 11px; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.08em; }
+    .wc26__date-group { margin-bottom: 32px; }
+    .wc26__date-header { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 18px; padding-bottom: 10px; }
+    .wc26__date-title { font-size: 17px; line-height: 1.2; }
+    .wc26__date-count { font-size: 11px; }
+    .wc26__matches-grid { grid-template-columns: 1fr; gap: 16px; }
+    
+    /* MOBILE MATCH CARD: Google Sports Layout */
+    .wc26__match-card { padding: 20px 16px; border-radius: 20px; gap: 20px; }
+    .wc26__match-header { gap: 10px; align-items: flex-start; }
+    .wc26__status-pill { font-size: 10px; padding: 4px 10px; }
+    
+    .wc26__match-teams { grid-template-columns: minmax(88px, 1fr) auto minmax(88px, 1fr); gap: 10px; }
+    .wc26__team-stack { gap: 8px; }
+    .wc26__flag { width: 40px; height: 29px; border-radius: 5px; }
+    .wc26__team-name { font-size: 13px; min-width: 0; }
+    .wc26__score-cluster { gap: 8px; }
+    .wc26__score-input { width: 54px; height: 44px; font-size: 20px; background: rgba(4, 13, 33, 0.95); border-radius: 10px; }
+    .wc26__score-sep { display: block; font-size: 18px; padding: 0; }
+    
+    .wc26__match-footer { flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; padding-top: 12px; }
+    .wc26__groups-grid { gap: 20px; }
+    .wc26__group-card { padding: 16px 12px; border-radius: 20px; }
+    .wc26__group-title { font-size: 18px; margin-bottom: 14px; }
+    .wc26__table-wrap { margin: 0 -2px; padding: 0 2px 6px; overflow-x: auto; scrollbar-width: thin; }
+    .wc26__table { min-width: 340px; border-spacing: 0 6px; }
+    .wc26__table th { font-size: 9px; padding: 0 4px 8px; letter-spacing: 0.06em; }
+    .wc26__table td { font-size: 12px; padding: 11px 6px; }
+    .wc26__table tr td:first-child { font-size: 12px; }
+    .wc26__table tr td:last-child { font-size: 13px; }
+    .wc26__table th:nth-child(1), .wc26__table td:nth-child(1) { width: 34px; }
+    .wc26__table th:nth-child(3), .wc26__table td:nth-child(3),
+    .wc26__table th:nth-child(4), .wc26__table td:nth-child(4),
+    .wc26__table th:nth-child(5), .wc26__table td:nth-child(5) { width: 32px; }
+    .wc26__team-cell { gap: 8px; font-size: 12px; min-width: 0; }
+    .wc26__flag-sm { width: 22px; height: 16px; }
+    .wc26__footer { padding: 28px 16px calc(24px + env(safe-area-inset-bottom)); gap: 18px; }
+    .wc26__footer-actions { width: 100%; flex-direction: column; gap: 10px; }
+    .wc26__footer-actions .wc26__btn,
+    .wc26__footer-actions .wc26__import-label { width: 100% !important; justify-content: center; }
+    .wc26__footer-copy { font-size: 12px; line-height: 1.4; }
+  }
+
+  @media (max-width: 380px) {
+    .wc26__header-title { font-size: 24px; }
+    .wc26__stat { padding: 10px 8px; }
+    .wc26__stat strong { font-size: 18px; }
+    .wc26__tab { font-size: 11px; padding: 10px 6px; }
+    .wc26__match-card { padding: 16px 14px; }
+    .wc26__date-title { font-size: 16px; }
+    .wc26__group-card { padding: 14px 10px; }
+    .wc26__group-title { font-size: 17px; }
+    .wc26__table-wrap { margin: 0 -2px; padding: 0 2px 6px; }
+    .wc26__table th { font-size: 8px; }
+    .wc26__table td { font-size: 11px; padding: 10px 5px; }
+    .wc26__team-cell { gap: 7px; font-size: 11px; }
+    .wc26__flag-sm { width: 20px; height: 15px; }
+    .wc26__match-teams { grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr); gap: 8px; }
+  .wc26__flag { width: 36px; height: 26px; }
+    .wc26__team-name { font-size: 12px; }
+    .wc26__score-input { width: 48px; height: 40px; font-size: 18px; }
+    .wc26__score-sep { font-size: 16px; }
+  }
+  .wc26__champion-overlay { position: fixed; inset: 0; background: rgba(3,18,43,0.95); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .wc26__champion-overlay.is-active { opacity: 1; pointer-events: all; }
+  .wc26__champion-title { font-size: 24px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 24px; font-weight: 800; animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .wc26__champion-flag { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 4px solid var(--success); box-shadow: 0 0 60px rgba(16, 185, 129, 0.5); margin-bottom: 24px; animation: bounceIn 1s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .wc26__champion-name { font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,0.5); text-align: center; line-height: 1.1; margin-bottom: 40px; animation: slideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
+  .wc26__champion-close { padding: 12px 32px; border-radius: 100px; background: rgba(255,255,255,0.1); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; border: 1px solid rgba(255,255,255,0.2); animation: fadeIn 1s ease 1s both; }
+  .wc26__champion-close:hover { background: rgba(255,255,255,0.2); }
+  
+  @keyframes scaleIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes bounceIn { 0% { transform: scale(0) rotate(-10deg); } 60% { transform: scale(1.1) rotate(5deg); } 100% { transform: scale(1) rotate(0); } }
+  @keyframes slideUp { 0% { transform: translateY(40px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  (function () {
+    var root = document.getElementById('wc26-app');
+    if (!root) return;
+
+    var SUPABASE_URL = 'https://upufggrbmuflntvnxyxx.supabase.co';
+    var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IzbNNGMAxIJHVcMey2oX6g_lPAZE_Tp';
+    var STORAGE_KEY = 'wc26_schedule_state_v1';
+    var AUTH_STORAGE_KEY = 'wc26_magiclink_auth_v1';
+    var MAGIC_LINK_REDIRECT_URL = 'https://andres.metodogz.com/mundial-2026/';
+    var ALLOWED_EMAILS = ['zapatacesar3@gmail.com', 'zapatat.andres@gmail.com'];
+    var TRACKER_TABLE = 'worldcup_tracker_state';
+    var ALLOWED_TABLE = 'worldcup_allowed_users';
+
+    var groups = {
+      A: ['Mexico', 'South Africa', 'South Korea', 'Czechia'],
+      B: ['Canada', 'Bosnia and Herzegovina', 'Qatar', 'Switzerland'],
+      C: ['Brazil', 'Morocco', 'Haiti', 'Scotland'],
+      D: ['United States', 'Paraguay', 'Australia', 'Turkey'],
+      E: ['Germany', 'Curacao', 'Ivory Coast', 'Ecuador'],
+      F: ['Netherlands', 'Japan', 'Sweden', 'Tunisia'],
+      G: ['Belgium', 'Egypt', 'Iran', 'New Zealand'],
+      H: ['Spain', 'Cape Verde', 'Saudi Arabia', 'Uruguay'],
+      I: ['France', 'Senegal', 'Iraq', 'Norway'],
+      J: ['Argentina', 'Algeria', 'Austria', 'Jordan'],
+      K: ['Portugal', 'DR Congo', 'Uzbekistan', 'Colombia'],
+      L: ['England', 'Croatia', 'Ghana', 'Panama']
+    };
+
+    var teamMeta = {
+      Mexico: { code: 'mx', short: 'MEX' },
+      'South Africa': { code: 'za', short: 'RSA' },
+      'South Korea': { code: 'kr', short: 'KOR' },
+      Czechia: { code: 'cz', short: 'CZE' },
+      Canada: { code: 'ca', short: 'CAN' },
+      'Bosnia and Herzegovina': { code: 'ba', short: 'BIH' },
+      Qatar: { code: 'qa', short: 'QAT' },
+      Switzerland: { code: 'ch', short: 'SUI' },
+      Brazil: { code: 'br', short: 'BRA' },
+      Morocco: { code: 'ma', short: 'MAR' },
+      Haiti: { code: 'ht', short: 'HAI' },
+      Scotland: { code: 'gb-sct', short: 'SCO' },
+      'United States': { code: 'us', short: 'USA' },
+      Paraguay: { code: 'py', short: 'PAR' },
+      Australia: { code: 'au', short: 'AUS' },
+      Turkey: { code: 'tr', short: 'TUR' },
+      Germany: { code: 'de', short: 'GER' },
+      Curacao: { code: 'cw', short: 'CUW' },
+      'Ivory Coast': { code: 'ci', short: 'CIV' },
+      Ecuador: { code: 'ec', short: 'ECU' },
+      Netherlands: { code: 'nl', short: 'NED' },
+      Japan: { code: 'jp', short: 'JPN' },
+      Sweden: { code: 'se', short: 'SWE' },
+      Tunisia: { code: 'tn', short: 'TUN' },
+      Belgium: { code: 'be', short: 'BEL' },
+      Egypt: { code: 'eg', short: 'EGY' },
+      Iran: { code: 'ir', short: 'IRN' },
+      'New Zealand': { code: 'nz', short: 'NZL' },
+      Spain: { code: 'es', short: 'ESP' },
+      'Cape Verde': { code: 'cv', short: 'CPV' },
+      'Saudi Arabia': { code: 'sa', short: 'KSA' },
+      Uruguay: { code: 'uy', short: 'URU' },
+      France: { code: 'fr', short: 'FRA' },
+      Senegal: { code: 'sn', short: 'SEN' },
+      Iraq: { code: 'iq', short: 'IRQ' },
+      Norway: { code: 'no', short: 'NOR' },
+      Argentina: { code: 'ar', short: 'ARG' },
+      Algeria: { code: 'dz', short: 'ALG' },
+      Austria: { code: 'at', short: 'AUT' },
+      Jordan: { code: 'jo', short: 'JOR' },
+      Portugal: { code: 'pt', short: 'POR' },
+      'DR Congo': { code: 'cd', short: 'COD' },
+      Uzbekistan: { code: 'uz', short: 'UZB' },
+      Colombia: { code: 'co', short: 'COL' },
+      England: { code: 'gb-eng', short: 'ENG' },
+      Croatia: { code: 'hr', short: 'CRO' },
+      Ghana: { code: 'gh', short: 'GHA' },
+      Panama: { code: 'pa', short: 'PAN' }
+    };
+
+    var matchPattern = [
+      [0, 1],
+      [2, 3],
+      [0, 2],
+      [3, 1],
+      [3, 0],
+      [1, 2]
+    ];
+
+    var groupFixtureSchedule = {
+      'A-1': { date: '2026-06-11', time: '2:00 p.m.' },
+      'A-2': { date: '2026-06-11', time: '9:00 p.m.' },
+      'A-3': { date: '2026-06-18', time: '8:00 p.m.' },
+      'A-4': { date: '2026-06-18', time: '11:00 a.m.' },
+      'A-5': { date: '2026-06-24', time: '8:00 p.m.' },
+      'A-6': { date: '2026-06-24', time: '8:00 p.m.' },
+      'B-1': { date: '2026-06-12', time: '2:00 p.m.' },
+      'B-2': { date: '2026-06-13', time: '2:00 p.m.' },
+      'B-3': { date: '2026-06-18', time: '5:00 p.m.' },
+      'B-4': { date: '2026-06-18', time: '2:00 p.m.' },
+      'B-5': { date: '2026-06-24', time: '2:00 p.m.' },
+      'B-6': { date: '2026-06-24', time: '2:00 p.m.' },
+      'C-1': { date: '2026-06-13', time: '5:00 p.m.' },
+      'C-2': { date: '2026-06-13', time: '8:00 p.m.' },
+      'C-3': { date: '2026-06-19', time: '7:30 p.m.' },
+      'C-4': { date: '2026-06-19', time: '5:00 p.m.' },
+      'C-5': { date: '2026-06-24', time: '5:00 p.m.' },
+      'C-6': { date: '2026-06-24', time: '5:00 p.m.' },
+      'D-1': { date: '2026-06-12', time: '8:00 p.m.' },
+      'D-2': { date: '2026-06-13', time: '11:00 p.m.' },
+      'D-3': { date: '2026-06-19', time: '2:00 p.m.' },
+      'D-4': { date: '2026-06-19', time: '10:00 p.m.' },
+      'D-5': { date: '2026-06-25', time: '9:00 p.m.' },
+      'D-6': { date: '2026-06-25', time: '9:00 p.m.' },
+      'E-1': { date: '2026-06-14', time: '12:00 p.m.' },
+      'E-2': { date: '2026-06-14', time: '6:00 p.m.' },
+      'E-3': { date: '2026-06-20', time: '3:00 p.m.' },
+      'E-4': { date: '2026-06-20', time: '7:00 p.m.' },
+      'E-5': { date: '2026-06-25', time: '3:00 p.m.' },
+      'E-6': { date: '2026-06-25', time: '3:00 p.m.' },
+      'F-1': { date: '2026-06-14', time: '3:00 p.m.' },
+      'F-2': { date: '2026-06-14', time: '9:00 p.m.' },
+      'F-3': { date: '2026-06-20', time: '12:00 p.m.' },
+      'F-4': { date: '2026-06-20', time: '11:00 p.m.' },
+      'F-5': { date: '2026-06-25', time: '6:00 p.m.' },
+      'F-6': { date: '2026-06-25', time: '6:00 p.m.' },
+      'G-1': { date: '2026-06-15', time: '2:00 p.m.' },
+      'G-2': { date: '2026-06-15', time: '8:00 p.m.' },
+      'G-3': { date: '2026-06-21', time: '2:00 p.m.' },
+      'G-4': { date: '2026-06-21', time: '8:00 p.m.' },
+      'G-5': { date: '2026-06-26', time: '10:00 p.m.' },
+      'G-6': { date: '2026-06-26', time: '10:00 p.m.' },
+      'H-1': { date: '2026-06-15', time: '11:00 a.m.' },
+      'H-2': { date: '2026-06-15', time: '5:00 p.m.' },
+      'H-3': { date: '2026-06-21', time: '11:00 a.m.' },
+      'H-4': { date: '2026-06-21', time: '5:00 p.m.' },
+      'H-5': { date: '2026-06-26', time: '7:00 p.m.' },
+      'H-6': { date: '2026-06-26', time: '7:00 p.m.' },
+      'I-1': { date: '2026-06-16', time: '2:00 p.m.' },
+      'I-2': { date: '2026-06-16', time: '5:00 p.m.' },
+      'I-3': { date: '2026-06-22', time: '4:00 p.m.' },
+      'I-4': { date: '2026-06-22', time: '7:00 p.m.' },
+      'I-5': { date: '2026-06-26', time: '2:00 p.m.' },
+      'I-6': { date: '2026-06-26', time: '2:00 p.m.' },
+      'J-1': { date: '2026-06-16', time: '8:00 p.m.' },
+      'J-2': { date: '2026-06-16', time: '11:00 p.m.' },
+      'J-3': { date: '2026-06-22', time: '12:00 p.m.' },
+      'J-4': { date: '2026-06-22', time: '10:00 p.m.' },
+      'J-5': { date: '2026-06-27', time: '9:00 p.m.' },
+      'J-6': { date: '2026-06-27', time: '9:00 p.m.' },
+      'K-1': { date: '2026-06-17', time: '12:00 p.m.' },
+      'K-2': { date: '2026-06-17', time: '9:00 p.m.' },
+      'K-3': { date: '2026-06-23', time: '12:00 p.m.' },
+      'K-4': { date: '2026-06-23', time: '9:00 p.m.' },
+      'K-5': { date: '2026-06-27', time: '6:30 p.m.' },
+      'K-6': { date: '2026-06-27', time: '6:30 p.m.' },
+      'L-1': { date: '2026-06-17', time: '3:00 p.m.' },
+      'L-2': { date: '2026-06-17', time: '6:00 p.m.' },
+      'L-3': { date: '2026-06-23', time: '3:00 p.m.' },
+      'L-4': { date: '2026-06-23', time: '6:00 p.m.' },
+      'L-5': { date: '2026-06-27', time: '4:00 p.m.' },
+      'L-6': { date: '2026-06-27', time: '4:00 p.m.' }
+    };
+
+    var roundMeta = {
+      R32: { title: 'Dieciseisavos', date: '28 jun - 03 jul' },
+      R16: { title: 'Octavos de final', date: '04 jul - 07 jul' },
+      QF: { title: 'Cuartos de final', date: '09 jul - 11 jul' },
+      SF: { title: 'Semifinales', date: '14 jul - 15 jul' },
+      TPM: { title: 'Tercer puesto', date: '18 jul' },
+      FIN: { title: 'Final', date: '19 jul' }
+    };
+
+    var r32Blueprint = [
+      { id: 'R32-1', home: { type: 'runnerUp', group: 'A' }, away: { type: 'runnerUp', group: 'B' }, date: '2026-06-28', time: '14:00' },
+      { id: 'R32-2', home: { type: 'winner', group: 'C' }, away: { type: 'runnerUp', group: 'F' }, date: '2026-06-29', time: '12:00' },
+      { id: 'R32-3', home: { type: 'winner', group: 'E' }, away: { type: 'thirdSet', key: 'T1', label: '3A/3B/3C/3D/3F' }, date: '2026-06-29', time: '15:30' },
+      { id: 'R32-4', home: { type: 'winner', group: 'F' }, away: { type: 'runnerUp', group: 'C' }, date: '2026-06-29', time: '20:00' },
+      { id: 'R32-5', home: { type: 'runnerUp', group: 'E' }, away: { type: 'runnerUp', group: 'I' }, date: '2026-06-30', time: '12:00' },
+      { id: 'R32-6', home: { type: 'winner', group: 'I' }, away: { type: 'thirdSet', key: 'T2', label: '3C/3D/3F/3G/3H' }, date: '2026-06-30', time: '16:00' },
+      { id: 'R32-7', home: { type: 'winner', group: 'A' }, away: { type: 'thirdSet', key: 'T3', label: '3C/3E/3F/3H/3I' }, date: '2026-06-30', time: '20:00' },
+      { id: 'R32-8', home: { type: 'winner', group: 'L' }, away: { type: 'thirdSet', key: 'T4', label: '3E/3H/3I/3J/3K' }, date: '2026-07-01', time: '11:00' },
+      { id: 'R32-9', home: { type: 'winner', group: 'G' }, away: { type: 'thirdSet', key: 'T5', label: '3A/3E/3H/3I/3J' }, date: '2026-07-01', time: '15:00' },
+      { id: 'R32-10', home: { type: 'winner', group: 'D' }, away: { type: 'thirdSet', key: 'T6', label: '3B/3E/3F/3I/3J' }, date: '2026-07-01', time: '19:00' },
+      { id: 'R32-11', home: { type: 'winner', group: 'H' }, away: { type: 'runnerUp', group: 'J' }, date: '2026-07-02', time: '14:00' },
+      { id: 'R32-12', home: { type: 'runnerUp', group: 'K' }, away: { type: 'runnerUp', group: 'L' }, date: '2026-07-02', time: '18:00' },
+      { id: 'R32-13', home: { type: 'winner', group: 'B' }, away: { type: 'thirdSet', key: 'T7', label: '3E/3F/3G/3I/3J' }, date: '2026-07-02', time: '22:00' },
+      { id: 'R32-14', home: { type: 'runnerUp', group: 'D' }, away: { type: 'runnerUp', group: 'G' }, date: '2026-07-03', time: '13:00' },
+      { id: 'R32-15', home: { type: 'winner', group: 'J' }, away: { type: 'runnerUp', group: 'H' }, date: '2026-07-03', time: '17:00' },
+      { id: 'R32-16', home: { type: 'winner', group: 'K' }, away: { type: 'thirdSet', key: 'T8', label: '3D/3E/3I/3J/3L' }, date: '2026-07-03', time: '20:30' }
+    ];
+
+    var knockoutBlueprint = {
+      R16: [
+        { id: 'R16-1', home: { type: 'winnerMatch', matchId: 'R32-3' }, away: { type: 'winnerMatch', matchId: 'R32-6' }, date: '2026-07-04' },
+        { id: 'R16-2', home: { type: 'winnerMatch', matchId: 'R32-1' }, away: { type: 'winnerMatch', matchId: 'R32-4' }, date: '2026-07-04' },
+        { id: 'R16-3', home: { type: 'winnerMatch', matchId: 'R32-2' }, away: { type: 'winnerMatch', matchId: 'R32-5' }, date: '2026-07-05' },
+        { id: 'R16-4', home: { type: 'winnerMatch', matchId: 'R32-7' }, away: { type: 'winnerMatch', matchId: 'R32-8' }, date: '2026-07-06' },
+        { id: 'R16-5', home: { type: 'winnerMatch', matchId: 'R32-12' }, away: { type: 'winnerMatch', matchId: 'R32-11' }, date: '2026-07-06' },
+        { id: 'R16-6', home: { type: 'winnerMatch', matchId: 'R32-10' }, away: { type: 'winnerMatch', matchId: 'R32-9' }, date: '2026-07-07' },
+        { id: 'R16-7', home: { type: 'winnerMatch', matchId: 'R32-15' }, away: { type: 'winnerMatch', matchId: 'R32-14' }, date: '2026-07-07' },
+        { id: 'R16-8', home: { type: 'winnerMatch', matchId: 'R32-13' }, away: { type: 'winnerMatch', matchId: 'R32-16' }, date: '2026-07-07' }
+      ],
+      QF: [
+        { id: 'QF-1', home: { type: 'winnerMatch', matchId: 'R16-1' }, away: { type: 'winnerMatch', matchId: 'R16-2' }, date: '2026-07-09' },
+        { id: 'QF-2', home: { type: 'winnerMatch', matchId: 'R16-5' }, away: { type: 'winnerMatch', matchId: 'R16-6' }, date: '2026-07-10' },
+        { id: 'QF-3', home: { type: 'winnerMatch', matchId: 'R16-3' }, away: { type: 'winnerMatch', matchId: 'R16-4' }, date: '2026-07-11' },
+        { id: 'QF-4', home: { type: 'winnerMatch', matchId: 'R16-7' }, away: { type: 'winnerMatch', matchId: 'R16-8' }, date: '2026-07-12' }
+      ],
+      SF: [
+        { id: 'SF-1', home: { type: 'winnerMatch', matchId: 'QF-1' }, away: { type: 'winnerMatch', matchId: 'QF-2' }, date: '2026-07-14' },
+        { id: 'SF-2', home: { type: 'winnerMatch', matchId: 'QF-3' }, away: { type: 'winnerMatch', matchId: 'QF-4' }, date: '2026-07-15' }
+      ],
+      TPM: [{ id: 'TPM-1', home: { type: 'loserMatch', matchId: 'SF-1' }, away: { type: 'loserMatch', matchId: 'SF-2' }, date: '2026-07-18' }],
+      FIN: [{ id: 'FIN-1', home: { type: 'winnerMatch', matchId: 'SF-1' }, away: { type: 'winnerMatch', matchId: 'SF-2' }, date: '2026-07-19' }]
+    };
+
+    var knockoutFixtureSchedule = {
+      'R32-1': { date: '2026-06-28', time: '2:00 p.m.' },
+      'R32-2': { date: '2026-06-29', time: '12:00 p.m.' },
+      'R32-3': { date: '2026-06-29', time: '3:30 p.m.' },
+      'R32-4': { date: '2026-06-29', time: '8:00 p.m.' },
+      'R32-5': { date: '2026-06-30', time: '12:00 p.m.' },
+      'R32-6': { date: '2026-06-30', time: '4:00 p.m.' },
+      'R32-7': { date: '2026-06-30', time: '8:00 p.m.' },
+      'R32-8': { date: '2026-07-01', time: '11:00 a.m.' },
+      'R32-9': { date: '2026-07-01', time: '3:00 p.m.' },
+      'R32-10': { date: '2026-07-01', time: '7:00 p.m.' },
+      'R32-11': { date: '2026-07-02', time: '2:00 p.m.' },
+      'R32-12': { date: '2026-07-02', time: '6:00 p.m.' },
+      'R32-13': { date: '2026-07-02', time: '10:00 p.m.' },
+      'R32-14': { date: '2026-07-03', time: '1:00 p.m.' },
+      'R32-15': { date: '2026-07-03', time: '5:00 p.m.' },
+      'R32-16': { date: '2026-07-03', time: '8:30 p.m.' },
+      'R16-1': { date: '2026-07-04', time: '12:00 p.m.' },
+      'R16-2': { date: '2026-07-04', time: '4:00 p.m.' },
+      'R16-3': { date: '2026-07-05', time: '3:00 p.m.' },
+      'R16-4': { date: '2026-07-05', time: '7:00 p.m.' },
+      'R16-5': { date: '2026-07-06', time: '2:00 p.m.' },
+      'R16-6': { date: '2026-07-06', time: '7:00 p.m.' },
+      'R16-7': { date: '2026-07-07', time: '11:00 a.m.' },
+      'R16-8': { date: '2026-07-07', time: '3:00 p.m.' },
+      'QF-1': { date: '2026-07-09', time: '3:00 p.m.' },
+      'QF-2': { date: '2026-07-10', time: '2:00 p.m.' },
+      'QF-3': { date: '2026-07-11', time: '4:00 p.m.' },
+      'QF-4': { date: '2026-07-11', time: '8:00 p.m.' },
+      'SF-1': { date: '2026-07-14', time: '2:00 p.m.' },
+      'SF-2': { date: '2026-07-15', time: '2:00 p.m.' },
+      'TPM-1': { date: '2026-07-18', time: '4:00 p.m.' },
+      'FIN-1': { date: '2026-07-19', time: '2:00 p.m.' }
+    };
+
+    var state = loadLocalState();
+    var authState = {
+      status: 'loading',
+      emailInput: '',
+      message: '',
+      messageTone: 'info',
+      user: null
+    };
+
+    var supabaseClient = null;
+    var authSubscription = null;
+    var remoteSaveTimer = null;
+    var lastRemoteSnapshot = '';
+    var hasAutoScrolledToToday = false;
+    var allGroupMatches = [];
+    var groupTables = {};
+    var bestThirds = [];
+    var qualified = {};
+    var thirdSlots = {};
+    var knockoutData = {};
+
+    init();
+
+    async function init() {
+      render();
+      if (!window.supabase || !window.supabase.createClient) {
+        authState.status = 'error';
+        authState.message = 'No se pudo cargar la libreria de Supabase.';
+        authState.messageTone = 'error';
+        render();
+        return;
+      }
+
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storageKey: AUTH_STORAGE_KEY
+        }
+      });
+
+      var sessionResponse = await supabaseClient.auth.getSession();
+      await applySession(sessionResponse.data ? sessionResponse.data.session : null, true);
+
+      authSubscription = supabaseClient.auth.onAuthStateChange(function (_event, session) {
+        applySession(session, false);
+      });
+    }
+
+    function loadLocalState() {
+      var defaults = {
+        activeTab: 'results',
+        filters: { group: 'ALL' },
+        groupScores: {},
+        knockoutScores: {}
+      };
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        var parsed = JSON.parse(raw);
+        return {
+          activeTab: parsed.activeTab || defaults.activeTab,
+          filters: parsed.filters || defaults.filters,
+          groupScores: parsed.groupScores || {},
+          knockoutScores: parsed.knockoutScores || {}
+        };
+      } catch (error) {
+        return defaults;
+      }
+    }
+
+    function persistLocalState() {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        activeTab: state.activeTab,
+        filters: state.filters,
+        groupScores: state.groupScores,
+        knockoutScores: state.knockoutScores
+      }));
+    }
+
+    async function applySession(session, initial) {
+      if (!session || !session.user) {
+        authState.status = 'anonymous';
+        authState.user = null;
+        authState.message = initial ? '' : 'Sesion cerrada.';
+        authState.messageTone = 'info';
+        render();
+        return;
+      }
+
+      authState.status = 'loading';
+      authState.user = session.user;
+      authState.emailInput = session.user.email || '';
+      authState.message = '';
+      render();
+
+      var allowed = await isAllowedUser(session.user.email || '');
+      if (!allowed) {
+        authState.status = 'denied';
+        authState.message = 'Este correo no esta autorizado para usar este cronograma.';
+        authState.messageTone = 'error';
+        render();
+        return;
+      }
+
+      await hydrateRemoteState(session.user);
+      authState.status = 'authenticated';
+      authState.message = '';
+      authState.messageTone = 'info';
+      render();
+    }
+
+    async function isAllowedUser(email) {
+      var normalized = normalizeEmail(email);
+      if (ALLOWED_EMAILS.indexOf(normalized) === -1) return false;
+      var response = await supabaseClient.from(ALLOWED_TABLE).select('email').eq('email', normalized).maybeSingle();
+      return !!response.data;
+    }
+
+    async function hydrateRemoteState(user) {
+      var response = await supabaseClient.from(TRACKER_TABLE).select('*').eq('user_id', user.id).maybeSingle();
+      if (response.data) {
+        state.activeTab = response.data.active_tab || 'results';
+        state.filters = response.data.filters || { group: 'ALL' };
+        state.groupScores = response.data.group_scores || {};
+        state.knockoutScores = response.data.knockout_scores || {};
+        persistLocalState();
+        lastRemoteSnapshot = buildRemoteSnapshot();
+        return;
+      }
+
+      lastRemoteSnapshot = '';
+      await saveRemoteState(true);
+    }
+
+    function generateGroupMatches() {
+      var list = [];
+      Object.keys(groups).forEach(function (groupKey) {
+        var teams = groups[groupKey];
+        matchPattern.forEach(function (pair, idx) {
+          var matchday = Math.floor(idx / 2);
+          var matchId = groupKey + '-' + (idx + 1);
+          var schedule = groupFixtureSchedule[matchId] || {};
+          list.push({
+            id: matchId,
+            phase: 'groups',
+            group: groupKey,
+            matchday: matchday + 1,
+            date: schedule.date || '',
+            time: schedule.time || 'Hora COL por confirmar',
+            venue: schedule.time ? 'Hora oficial Colombia' : 'Franja pendiente por confirmar',
+            homeTeam: teams[pair[0]],
+            awayTeam: teams[pair[1]]
+          });
+        });
+      });
+      return list.sort(function (a, b) {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        var timeDiff = parseColombiaTime(a.time) - parseColombiaTime(b.time);
+        if (timeDiff !== 0) return timeDiff;
+        return a.id.localeCompare(b.id);
+      });
+    }
+
+    function parseColombiaTime(value) {
+      var match = String(value || '').trim().match(/^(\d{1,2}):(\d{2})\s*([ap])\.m\.$/i);
+      if (!match) return Number.MAX_SAFE_INTEGER;
+      var hours = Number(match[1]) % 12;
+      var minutes = Number(match[2]);
+      if (match[3].toLowerCase() === 'p') hours += 12;
+      return hours * 60 + minutes;
+    }
+
+    function buildRows(groupKey) {
+      return groups[groupKey].map(function (team) {
+        return { group: groupKey, team: team, played: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0, goalDiff: 0, points: 0 };
+      });
+    }
+
+    function getGroupMatches(groupKey) {
+      return allGroupMatches.filter(function (match) { return match.group === groupKey; });
+    }
+
+    function getScoreMap(scoreState, id) {
+      return scoreState[id] || { home: '', away: '', tiebreakWinner: '' };
+    }
+
+    function isFilledScore(score) {
+      return score.home !== '' && score.away !== '' && isFiniteNumber(score.home) && isFiniteNumber(score.away);
+    }
+
+    function isFiniteNumber(value) {
+      return value !== '' && value !== null && value !== undefined && !Number.isNaN(Number(value));
+    }
+
+    function applyGroupResult(rowsByTeam, match, score) {
+      if (!isFilledScore(score)) return;
+      var home = rowsByTeam[match.homeTeam];
+      var away = rowsByTeam[match.awayTeam];
+      var homeGoals = Number(score.home);
+      var awayGoals = Number(score.away);
+      home.played += 1;
+      away.played += 1;
+      home.goalsFor += homeGoals;
+      home.goalsAgainst += awayGoals;
+      away.goalsFor += awayGoals;
+      away.goalsAgainst += homeGoals;
+      home.goalDiff = home.goalsFor - home.goalsAgainst;
+      away.goalDiff = away.goalsFor - away.goalsAgainst;
+      if (homeGoals > awayGoals) {
+        home.wins += 1; away.losses += 1; home.points += 3;
+      } else if (awayGoals > homeGoals) {
+        away.wins += 1; home.losses += 1; away.points += 3;
+      } else {
+        home.draws += 1; away.draws += 1; home.points += 1; away.points += 1;
+      }
+    }
+
+    function createMiniStats(teams, matches) {
+      var map = {};
+      teams.forEach(function (team) { map[team] = { team: team, points: 0, goalDiff: 0, goalsFor: 0 }; });
+      matches.forEach(function (match) {
+        var score = getScoreMap(state.groupScores, match.id);
+        if (!isFilledScore(score)) return;
+        if (!map[match.homeTeam] || !map[match.awayTeam]) return;
+        var homeGoals = Number(score.home);
+        var awayGoals = Number(score.away);
+        map[match.homeTeam].goalsFor += homeGoals;
+        map[match.homeTeam].goalDiff += homeGoals - awayGoals;
+        map[match.awayTeam].goalsFor += awayGoals;
+        map[match.awayTeam].goalDiff += awayGoals - homeGoals;
+        if (homeGoals > awayGoals) map[match.homeTeam].points += 3;
+        else if (awayGoals > homeGoals) map[match.awayTeam].points += 3;
+        else { map[match.homeTeam].points += 1; map[match.awayTeam].points += 1; }
+      });
+      return map;
+    }
+
+    function compareOverall(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+      if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+      return a.team.localeCompare(b.team);
+    }
+
+    function sortWithHeadToHead(rows, matches) {
+      var sorted = rows.slice().sort(compareOverall);
+      var result = [];
+      var index = 0;
+      while (index < sorted.length) {
+        var bucket = [sorted[index]];
+        var next = index + 1;
+        while (next < sorted.length && sorted[next].points === sorted[index].points) {
+          bucket.push(sorted[next]);
+          next += 1;
+        }
+        if (bucket.length === 1) {
+          result.push(bucket[0]);
+        } else {
+          var teams = bucket.map(function (row) { return row.team; });
+          var mini = createMiniStats(teams, matches.filter(function (match) {
+            return teams.indexOf(match.homeTeam) !== -1 && teams.indexOf(match.awayTeam) !== -1;
+          }));
+          bucket.sort(function (a, b) {
+            var miniA = mini[a.team];
+            var miniB = mini[b.team];
+            if (miniB.points !== miniA.points) return miniB.points - miniA.points;
+            if (miniB.goalDiff !== miniA.goalDiff) return miniB.goalDiff - miniA.goalDiff;
+            if (miniB.goalsFor !== miniA.goalsFor) return miniB.goalsFor - miniA.goalsFor;
+            if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+            if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+            return a.team.localeCompare(b.team);
+          });
+          bucket.forEach(function (row) { result.push(row); });
+        }
+        index = next;
+      }
+      return result;
+    }
+
+    function computeGroupTables() {
+      var tables = {};
+      Object.keys(groups).forEach(function (groupKey) {
+        var rows = buildRows(groupKey);
+        var rowsByTeam = {};
+        rows.forEach(function (row) { rowsByTeam[row.team] = row; });
+        var matches = getGroupMatches(groupKey);
+        matches.forEach(function (match) { applyGroupResult(rowsByTeam, match, getScoreMap(state.groupScores, match.id)); });
+        tables[groupKey] = sortWithHeadToHead(rows, matches);
+      });
+      return tables;
+    }
+
+    function computeBestThirds(tables) {
+      var thirds = Object.keys(tables).map(function (groupKey) {
+        var row = tables[groupKey][2];
+        return { group: groupKey, team: row.team, played: row.played, wins: row.wins, draws: row.draws, losses: row.losses, goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst, goalDiff: row.goalDiff, points: row.points };
+      });
+      thirds.sort(function (a, b) {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+        if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+        return a.group.localeCompare(b.group);
+      });
+      return thirds;
+    }
+
+    function qualifiedTeamsSnapshot(tables, thirds) {
+      var snapshot = { winners: {}, runnersUp: {}, bestThirds: thirds.slice(0, 8) };
+      Object.keys(tables).forEach(function (groupKey) {
+        snapshot.winners[groupKey] = tables[groupKey][0];
+        snapshot.runnersUp[groupKey] = tables[groupKey][1];
+      });
+      return snapshot;
+    }
+
+    function assignThirdSlots(bestThirdsInput) {
+      var slots = {};
+      var groupsAllowed = {
+        T1: ['A', 'B', 'C', 'D', 'F'],
+        T2: ['C', 'D', 'F', 'G', 'H'],
+        T3: ['C', 'E', 'F', 'H', 'I'],
+        T4: ['E', 'H', 'I', 'J', 'K'],
+        T5: ['A', 'E', 'H', 'I', 'J'],
+        T6: ['B', 'E', 'F', 'I', 'J'],
+        T7: ['E', 'F', 'G', 'I', 'J'],
+        T8: ['D', 'E', 'I', 'J', 'L']
+      };
+      var qualified = bestThirdsInput.map(function(item) { return item ? item.group : null; }).filter(Boolean);
+      var slotKeys = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'];
+      
+      if (qualified.length !== 8) {
+        for (var i = 0; i < 8; i += 1) {
+          slots['T' + (i + 1)] = bestThirdsInput[i] ? bestThirdsInput[i].team : '3ro #' + (i + 1);
+        }
+        return slots;
+      }
+
+      var validMatchings = [];
+      function backtrack(index, currentMap, used) {
+        if (index === 8) {
+          validMatchings.push(Object.assign({}, currentMap));
+          return;
+        }
+        var slot = slotKeys[index];
+        var allowed = groupsAllowed[slot];
+        for (var i = 0; i < qualified.length; i++) {
+          var g = qualified[i];
+          if (!used[g] && allowed.indexOf(g) !== -1) {
+            used[g] = true;
+            currentMap[slot] = g;
+            backtrack(index + 1, currentMap, used);
+            used[g] = false;
+          }
+        }
+      }
+      
+      backtrack(0, {}, {});
+      
+      var bestMapping = null;
+      if (validMatchings.length > 0) {
+        var currentCombo = qualified.slice().sort().join('');
+        var explicitOverrides = {
+          'ABDEFGIL': { T1: 'D', T2: 'F', T3: 'I', T4: 'E', T5: 'A', T6: 'B', T7: 'G', T8: 'L' },
+          'BDEFIJKL': { T1: 'D', T2: 'F', T3: 'E', T4: 'K', T5: 'I', T6: 'B', T7: 'J', T8: 'L' }
+        };
+        if (explicitOverrides[currentCombo]) {
+           var official = explicitOverrides[currentCombo];
+           var found = validMatchings.find(function(m) { 
+             return m.T1 === official.T1 && m.T2 === official.T2 && m.T3 === official.T3 && m.T4 === official.T4 &&
+                    m.T5 === official.T5 && m.T6 === official.T6 && m.T7 === official.T7 && m.T8 === official.T8; 
+           });
+           bestMapping = found || official; // Use official directly if not found just in case, guaranteeing the FIFA layout.
+        } else {
+           bestMapping = validMatchings[0];
+        }
+      }
+
+      for (var i = 0; i < 8; i++) {
+        var slot = slotKeys[i];
+        if (bestMapping && bestMapping[slot]) {
+          var g = bestMapping[slot];
+          var team = bestThirdsInput.find(function(item) { return item && item.group === g; }).team;
+          slots[slot] = team;
+        } else {
+          slots[slot] = bestThirdsInput[i] ? bestThirdsInput[i].team : '3ro #' + (i + 1);
+        }
+      }
+      return slots;
+    }
+
+    function resolveSlot(source, qualifiedInput, thirdSlotsInput, matchMap) {
+      if (!source) return 'TBD';
+      if (source.type === 'winner') return qualifiedInput.winners[source.group] ? qualifiedInput.winners[source.group].team : '1' + source.group;
+      if (source.type === 'runnerUp') return qualifiedInput.runnersUp[source.group] ? qualifiedInput.runnersUp[source.group].team : '2' + source.group;
+      if (source.type === 'thirdSet') return thirdSlotsInput[source.key] || source.label.replace('Mejor tercero ', '3ro ');
+      if (source.type === 'winnerMatch') return getAdvancingTeam(matchMap[source.matchId], 'winner') || 'W ' + source.matchId;
+      if (source.type === 'loserMatch') return getAdvancingTeam(matchMap[source.matchId], 'loser') || 'L ' + source.matchId;
+      return 'TBD';
+    }
+
+    function getAdvancingTeam(match, mode) {
+      if (!match) return '';
+      var score = getScoreMap(state.knockoutScores, match.id);
+      if (!isFilledScore(score)) return '';
+      var homeGoals = Number(score.home);
+      var awayGoals = Number(score.away);
+      if (homeGoals > awayGoals) return mode === 'winner' ? match.homeTeam : match.awayTeam;
+      if (awayGoals > homeGoals) return mode === 'winner' ? match.awayTeam : match.homeTeam;
+      if (score.tiebreakWinner === 'home') return mode === 'winner' ? match.homeTeam : match.awayTeam;
+      if (score.tiebreakWinner === 'away') return mode === 'winner' ? match.awayTeam : match.homeTeam;
+      return '';
+    }
+
+    function buildKnockoutMatches(qualifiedInput, thirdSlotsInput) {
+      var rounds = {};
+      var matchMap = {};
+      ['R32', 'R16', 'QF', 'SF', 'TPM', 'FIN'].forEach(function (roundKey) {
+        var sourceList = roundKey === 'R32' ? r32Blueprint : knockoutBlueprint[roundKey];
+        rounds[roundKey] = sourceList.map(function (entry) {
+          var schedule = knockoutFixtureSchedule[entry.id] || {};
+          var match = {
+            id: entry.id,
+            roundKey: roundKey,
+            date: schedule.date || entry.date,
+            time: schedule.time || 'Hora COL por confirmar',
+            homeTeam: resolveSlot(entry.home, qualifiedInput, thirdSlotsInput, matchMap),
+            awayTeam: resolveSlot(entry.away, qualifiedInput, thirdSlotsInput, matchMap)
+          };
+          matchMap[match.id] = match;
+          return match;
+        });
+      });
+      return { rounds: rounds, map: matchMap };
+    }
+
+    function render() {
+      var preservedUi = captureUiState();
+      allGroupMatches = generateGroupMatches();
+      groupTables = computeGroupTables();
+      bestThirds = computeBestThirds(groupTables);
+      qualified = qualifiedTeamsSnapshot(groupTables, bestThirds);
+      thirdSlots = assignThirdSlots(qualified.bestThirds);
+      knockoutData = buildKnockoutMatches(qualified, thirdSlots);
+      persistLocalState();
+      if (isRemoteReady()) scheduleRemoteSave();
+      root.innerHTML = buildMarkup();
+      bindEvents();
+      restoreUiState(preservedUi);
+      checkChampion();
+    }
+    
+    function checkChampion() {
+      var finalMatch = knockoutData.map['FIN-1'];
+      if (!finalMatch || !areTeamsResolved(finalMatch)) return;
+      var champion = getAdvancingTeam(finalMatch, 'winner');
+      if (champion && (!window.wc26ShownChampion || window.wc26ShownChampion !== champion)) {
+        window.wc26ShownChampion = champion;
+        showChampionOverlay(champion);
+      }
+    }
+
+    function showChampionOverlay(championName) {
+      var meta = getTeamMeta(championName);
+      var overlay = document.createElement('div');
+      overlay.className = 'wc26__champion-overlay';
+      overlay.innerHTML = 
+        '<div class="wc26__champion-title">¡CAMPEÓN DEL MUNDO!</div>' +
+        buildFlag(meta, false).replace('class="wc26__flag"', 'class="wc26__champion-flag"') +
+        '<div class="wc26__champion-name">' + escapeHtml(championName) + '</div>' +
+        '<button class="wc26__champion-close">Cerrar</button>';
+      
+      document.body.appendChild(overlay);
+      
+      requestAnimationFrame(function() {
+        overlay.classList.add('is-active');
+      });
+      
+      overlay.querySelector('button').addEventListener('click', function() {
+        overlay.classList.remove('is-active');
+        setTimeout(function() { overlay.remove(); }, 500);
+      });
+      
+      if (typeof window.confetti === 'function') {
+        var duration = 4000;
+        var animationEnd = Date.now() + duration;
+        var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
+        function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+        
+        var interval = setInterval(function() {
+          var timeLeft = animationEnd - Date.now();
+          if (timeLeft <= 0) return clearInterval(interval);
+          var particleCount = 50 * (timeLeft / duration);
+          window.confetti(Object.assign({}, defaults, { particleCount: particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+          window.confetti(Object.assign({}, defaults, { particleCount: particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+      }
+    }
+
+    function captureUiState() {
+      var active = document.activeElement;
+      var scoreInput = active && active.matches ? active.matches('[data-score-phase]') : false;
+      return {
+        scrollY: window.scrollY,
+        activeTab: state.activeTab,
+        activeScore: scoreInput ? {
+          matchId: active.getAttribute('data-match-id'),
+          side: active.getAttribute('data-team-side'),
+          phase: active.getAttribute('data-score-phase')
+        } : null
+      };
+    }
+
+    function restoreUiState(uiState) {
+      window.requestAnimationFrame(function () {
+        if (shouldAutoScrollToToday(uiState)) {
+          scrollToTodayMatches();
+          hasAutoScrolledToToday = true;
+          return;
+        }
+
+        if (uiState && typeof uiState.scrollY === 'number') {
+          window.scrollTo(0, uiState.scrollY);
+        }
+
+        if (!uiState || !uiState.activeScore) return;
+        var selector = '[data-score-phase="' + uiState.activeScore.phase + '"][data-match-id="' + uiState.activeScore.matchId + '"][data-team-side="' + uiState.activeScore.side + '"]';
+        var input = root.querySelector(selector);
+        if (!input) return;
+        try {
+          input.focus({ preventScroll: true });
+        } catch (_error) {
+          input.focus();
+          if (typeof uiState.scrollY === 'number') window.scrollTo(0, uiState.scrollY);
+        }
+      });
+    }
+
+    function shouldAutoScrollToToday(uiState) {
+      if (authState.status !== 'authenticated') return false;
+      var isTargetTab = (state.activeTab === 'results' || state.activeTab === 'knockout');
+      if (!hasAutoScrolledToToday && isTargetTab) return true;
+      if (uiState && uiState.activeTab !== state.activeTab && isTargetTab) return true;
+      return false;
+    }
+
+    function scrollToTodayMatches() {
+      var dateKey = getTodayDateKey();
+      var target = root.querySelector('[data-match-date="' + dateKey + '"]');
+      if (!target) {
+        target = root.querySelector('[data-card-date="' + dateKey + '"]');
+      }
+      if (!target) return;
+      var top = target.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+
+    function getTodayDateKey() {
+      var now = new Date();
+      var year = now.getFullYear();
+      var month = String(now.getMonth() + 1).padStart(2, '0');
+      var day = String(now.getDate()).padStart(2, '0');
+      return year + '-' + month + '-' + day;
+    }
+
+    function isRemoteReady() {
+      return authState.status === 'authenticated' && authState.user && supabaseClient;
+    }
+
+    function buildMarkup() {
+      return '<div class="wc26">' + (authState.status === 'authenticated' ? buildAppMarkup() : buildAuthMarkup()) + '</div>';
+    }
+
+    function buildAuthMarkup() {
+      var isDenied = authState.status === 'denied';
+      var title = isDenied ? 'Acceso denegado' : 'Mundial 2026';
+      var copy = isDenied ? 'Correo no autorizado.' : 'Ingresa para continuar con tu progreso.';
+      var statusTone = authState.messageTone === 'error' ? 'wc26__auth-status--error' : 'wc26__auth-status--success';
+      var statusBlock = authState.message ? '<div class="wc26__auth-status ' + statusTone + '">' + escapeHtml(authState.message) + '</div>' : '';
+      
+      return (
+        '<section class="wc26__auth-screen">' +
+          '<div class="wc26__auth-card">' +
+            '<div class="wc26__auth-logo">🏆</div>' +
+            '<h2 class="wc26__auth-title">' + title + '</h2>' +
+            '<p class="wc26__auth-copy">' + copy + '</p>' +
+            statusBlock +
+            (authState.status === 'loading' ? '<div class="wc26__auth-status wc26__auth-status--loading">Validando...</div>' : '') +
+            (authState.status === 'anonymous' || authState.status === 'error' ? buildAuthForm() : '') +
+            (isDenied ? '<button class="wc26__btn wc26__btn--ghost" data-auth-action="signout">Cerrar sesión</button>' : '') +
+          '</div>' +
+        '</section>'
+      );
+    }
+
+    function buildAuthForm() {
+      return (
+        '<div class="wc26__auth-actions">' +
+          '<input class="wc26__email-input" type="email" placeholder="correo@ejemplo.com" value="' + escapeAttr(authState.emailInput) + '" data-auth-input="email">' +
+          '<button class="wc26__btn wc26__btn--primary" data-auth-action="send-link">Entrar</button>' +
+        '</div>'
+      );
+    }
+
+    function buildAppMarkup() {
+      return (
+        '<div class="wc26__app-container">' +
+          buildHeader() +
+          '<div class="wc26__tabs-container">' + buildTabs() + '</div>' +
+          buildPanels() +
+          buildFooter() +
+        '</div>'
+      );
+    }
+
+    function buildHeader() {
+      return (
+        '<header class="wc26__header">' +
+          '<h1 class="wc26__header-title">Mundial 2026</h1>' +
+          '<div class="wc26__stats">' +
+            '<div class="wc26__stat"><span>Grupos</span><strong>' + countPlayed(state.groupScores) + '/72</strong></div>' +
+            '<div class="wc26__stat"><span>Fase Final</span><strong>' + countPlayed(state.knockoutScores) + '/32</strong></div>' +
+          '</div>' +
+        '</header>'
+      );
+    }
+
+    function buildTabs() {
+      return (
+        '<nav class="wc26__tabs">' +
+          buildTabButton('results', 'Resultados') +
+          buildTabButton('groups', 'Posiciones') +
+          buildTabButton('knockout', 'Fase Final') +
+        '</nav>'
+      );
+    }
+
+    function buildTabButton(tab, label) {
+      return '<button class="wc26__tab ' + (state.activeTab === tab ? 'is-active' : '') + '" data-tab="' + tab + '">' + label + '</button>';
+    }
+
+    function buildPanels() {
+      return buildResultsPanel() + buildGroupsPanel() + buildKnockoutPanel();
+    }
+
+    function buildResultsPanel() {
+      var filteredMatches = allGroupMatches.filter(function (m) { return state.filters.group === 'ALL' || m.group === state.filters.group; });
+      var grouped = groupMatchesByDate(filteredMatches);
+      var dateKeys = Object.keys(grouped).sort();
+      
+      var content = dateKeys.length ? dateKeys.map(function (dateKey) {
+        var matches = grouped[dateKey];
+        return (
+          '<section class="wc26__date-group" data-match-date="' + dateKey + '">' +
+            '<div class="wc26__date-header">' +
+              '<h4 class="wc26__date-title">' + formatDate(dateKey) + '</h4>' +
+              '<span class="wc26__date-count">' + matches.length + ' partidos</span>' +
+            '</div>' +
+            '<div class="wc26__matches-grid">' + matches.map(function (m) {
+              var score = getScoreMap(state.groupScores, m.id);
+              var status = isFilledScore(score) ? 'played' : 'pending';
+              return (
+                '<article class="wc26__match-card">' +
+                  '<div class="wc26__match-header">' +
+                    '<span>Grupo ' + m.group + '</span>' +
+                    '<span class="wc26__status-pill wc26__status-pill--' + status + '">' + (status === 'played' ? 'Guardado' : 'Pendiente') + '</span>' +
+                  '</div>' +
+                  buildScoreRow(m.id, m.homeTeam, m.awayTeam, score, true, false) +
+                  '<div class="wc26__match-footer">' +
+                    '<span>' + m.time + '</span><span>' + m.venue + '</span>' +
+                  '</div>' +
+                '</article>'
+              );
+            }).join('') + '</div>' +
+          '</section>'
+        );
+      }).join('') : '<p style="text-align:center; color:var(--text-muted); padding: 40px;">No hay partidos.</p>';
+      
+      return (
+        '<section class="wc26__tab-panel ' + (state.activeTab === 'results' ? 'is-active' : '') + '" data-panel="results">' +
+          '<div class="wc26__filters">' + buildGroupFilters() + '</div>' +
+          '<div class="wc26__mobile-hint">Desliza para ver mas grupos</div>' +
+          content +
+        '</section>'
+      );
+    }
+
+    function buildGroupsPanel() {
+      var groupCards = Object.keys(groupTables).map(function (k) { return buildGroupCard(k, groupTables[k]); }).join('');
+      return (
+        '<section class="wc26__tab-panel ' + (state.activeTab === 'groups' ? 'is-active' : '') + '" data-panel="groups">' +
+          '<div class="wc26__groups-grid">' + groupCards + '</div>' +
+          '<h3 style="margin: 40px 0 20px;">Mejores Terceros</h3>' +
+          '<div class="wc26__group-card">' + buildBestThirdsTable() + '</div>' +
+        '</section>'
+      );
+    }
+
+    function buildGroupCard(groupKey, rows) {
+      var body = rows.map(function (row, index) {
+        var rowClass = index === 2 ? 'is-third' : index > 2 ? 'is-eliminated' : '';
+        return '<tr class="' + rowClass + '"><td>' + (index + 1) + '</td><td>' + buildTeamCell(row.team) + '</td><td>' + row.played + '</td><td>' + row.goalDiff + '</td><td><strong>' + row.points + '</strong></td></tr>';
+      }).join('');
+      return (
+        '<article class="wc26__group-card">' +
+          '<h4 class="wc26__group-title">Grupo ' + groupKey + '</h4>' +
+          '<div class="wc26__table-wrap">' +
+            '<table class="wc26__table">' +
+              '<thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead>' +
+              '<tbody>' + body + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</article>'
+      );
+    }
+
+    function buildBestThirdsTable() {
+      var body = bestThirds.map(function (row, index) {
+        return '<tr class="' + (index < 8 ? 'is-third' : 'is-eliminated') + '"><td>' + (index + 1) + '</td><td>' + buildTeamCell(row.team) + '</td><td>' + row.group + '</td><td>' + row.goalDiff + '</td><td><strong>' + row.points + '</strong></td></tr>';
+      }).join('');
+      return (
+        '<div class="wc26__table-wrap">' +
+          '<table class="wc26__table">' +
+            '<thead><tr><th>#</th><th>Equipo</th><th>Gpo</th><th>DG</th><th>Pts</th></tr></thead>' +
+            '<tbody>' + body + '</tbody>' +
+          '</table>' +
+        '</div>'
+      );
+    }
+
+    function buildKnockoutPanel() {
+      var rounds = ['R32', 'R16', 'QF', 'SF', 'TPM', 'FIN'].map(function (rk) { return buildRoundSection(rk, knockoutData.rounds[rk] || []); }).join('');
+      return '<section class="wc26__tab-panel ' + (state.activeTab === 'knockout' ? 'is-active' : '') + '" data-panel="knockout">' + rounds + '</section>';
+    }
+
+    function buildRoundSection(roundKey, matches) {
+      var meta = roundMeta[roundKey];
+      var items = matches.map(function (m) {
+        var score = getScoreMap(state.knockoutScores, m.id);
+        var resolved = areTeamsResolved(m);
+        var status = resolved ? (isFilledScore(score) ? 'played' : 'pending') : 'locked';
+        var statusLabel = status === 'played' ? 'Guardado' : status === 'locked' ? 'Esperando' : 'Pendiente';
+        return (
+          '<article class="wc26__match-card" data-card-date="' + m.date + '">' +
+            '<div class="wc26__match-header">' +
+              '<span>' + m.id + '</span>' +
+              '<span class="wc26__status-pill wc26__status-pill--' + status + '">' + statusLabel + '</span>' +
+            '</div>' +
+            buildScoreRow(m.id, m.homeTeam, m.awayTeam, score, false, !resolved) +
+            buildTiebreak(m, score, resolved) +
+            '<div class="wc26__match-footer">' +
+              '<span>' + formatDate(m.date) + '</span>' +
+              '<span>' + m.time + '</span>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+      return (
+        '<div class="wc26__date-group">' +
+          '<div class="wc26__date-header"><h4 class="wc26__date-title">' + meta.title + '</h4></div>' +
+          '<div class="wc26__matches-grid">' + items + '</div>' +
+        '</div>'
+      );
+    }
+
+    function buildScoreRow(matchId, homeTeam, awayTeam, score, isGroup, disabled) {
+      var phase = isGroup ? 'group' : 'ko';
+      return (
+        '<div class="wc26__match-teams">' +
+          '<div class="wc26__team-stack">' + buildFlag(getTeamMeta(homeTeam)) + '<span class="wc26__team-name">' + escapeHtml(homeTeam) + '</span></div>' +
+          '<div class="wc26__score-cluster">' +
+            '<input class="wc26__score-input" type="number" min="0" data-score-phase="' + phase + '" data-team-side="home" data-match-id="' + matchId + '" value="' + escapeAttr(score.home) + '" ' + (disabled ? 'disabled' : '') + '>' +
+            '<div class="wc26__score-sep">-</div>' +
+            '<input class="wc26__score-input" type="number" min="0" data-score-phase="' + phase + '" data-team-side="away" data-match-id="' + matchId + '" value="' + escapeAttr(score.away) + '" ' + (disabled ? 'disabled' : '') + '>' +
+          '</div>' +
+          '<div class="wc26__team-stack">' + buildFlag(getTeamMeta(awayTeam)) + '<span class="wc26__team-name">' + escapeHtml(awayTeam) + '</span></div>' +
+        '</div>'
+      );
+    }
+
+    function buildTiebreak(match, score, resolved) {
+      if (!resolved) return '';
+      var tie = isFilledScore(score) && Number(score.home) === Number(score.away);
+      if (!tie) return '';
+      return (
+        '<div class="wc26__tiebreak">' +
+          '<select data-action="tiebreak" data-match-id="' + match.id + '">' +
+            '<option value="">Desempate (Penales/Extra)</option>' +
+            '<option value="home" ' + (score.tiebreakWinner === 'home' ? 'selected' : '') + '>Avanza ' + escapeHtml(match.homeTeam) + '</option>' +
+            '<option value="away" ' + (score.tiebreakWinner === 'away' ? 'selected' : '') + '>Avanza ' + escapeHtml(match.awayTeam) + '</option>' +
+          '</select>' +
+        '</div>'
+      );
+    }
+
+    function buildGroupFilters() {
+      var chips = ['<button class="wc26__filter-chip ' + (state.filters.group === 'ALL' ? 'is-active' : '') + '" data-filter-group="ALL">Todos</button>'];
+      Object.keys(groups).forEach(function (g) {
+        chips.push('<button class="wc26__filter-chip ' + (state.filters.group === g ? 'is-active' : '') + '" data-filter-group="' + g + '">Gr ' + g + '</button>');
+      });
+      return chips.join('');
+    }
+
+    function buildTeamCell(teamName) {
+      return '<span class="wc26__team-cell">' + buildFlag(getTeamMeta(teamName), true) + '<span>' + escapeHtml(teamName) + '</span></span>';
+    }
+
+    function buildFlag(meta, small) {
+      if (!meta.code) {
+        return '<div class="' + (small ? 'wc26__flag-sm' : 'wc26__flag') + '" style="background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.2); font-weight: 800; font-size: ' + (small ? '10px' : '14px') + ';">?</div>';
+      }
+      return '<img class="' + (small ? 'wc26__flag-sm' : 'wc26__flag') + '" src="' + escapeAttr(getFlagUrl(meta.code)) + '" alt="" loading="lazy">';
+    }
+
+    function buildFooter() {
+      return (
+        '<footer class="wc26__footer">' +
+          '<div class="wc26__footer-actions">' +
+            '<button class="wc26__btn wc26__btn--outline" style="width:auto; padding: 10px 20px; font-size: 14px;" data-action="export">Exportar</button>' +
+            '<label class="wc26__btn wc26__btn--outline wc26__import-label" style="width:auto; padding: 10px 20px; font-size: 14px;">Importar<input class="wc26__import-input" type="file" accept="application/json" data-action="import-file"></label>' +
+            '<button class="wc26__btn wc26__btn--outline" style="width:auto; padding: 10px 20px; font-size: 14px;" data-auth-action="signout">Cerrar Sesión</button>' +
+          '</div>' +
+          '<div class="wc26__footer-copy">' + escapeHtml((authState.user.email || '').toLowerCase()) + '</div>' +
+        '</footer>'
+      );
+    }
+
+    function getTeamMeta(teamName) {
+      var base = teamMeta[teamName] || { code: '', short: teamName.slice(0, 3).toUpperCase() };
+      return { code: base.code || '', short: base.short || teamName.slice(0, 3).toUpperCase(), name: teamName };
+    }
+
+    function getFlagUrl(code) {
+      return 'https://flagcdn.com/w40/' + code + '.png';
+    }
+
+    function countPlayed(scoreMap) {
+      return Object.keys(scoreMap).filter(function (key) { return isFilledScore(scoreMap[key]); }).length;
+    }
+
+    function groupMatchesByDate(matches) {
+      return matches.reduce(function (acc, match) {
+        if (!acc[match.date]) acc[match.date] = [];
+        acc[match.date].push(match);
+        return acc;
+      }, {});
+    }
+
+    function areTeamsResolved(match) {
+      return isResolvedTeamName(match.homeTeam) && isResolvedTeamName(match.awayTeam);
+    }
+
+    function isResolvedTeamName(name) {
+      if (/^[12][A-L]$/.test(name)) return false;
+      if (/^W /.test(name)) return false;
+      if (/^L /.test(name)) return false;
+      if (/^3ro /.test(name)) return false;
+      if (name.indexOf('Mejor tercero') !== -1) return false;
+      if (name === 'TBD' || name === 'Por definir') return false;
+      return true;
+    }
+
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function buildRemoteSnapshot() {
+      return JSON.stringify({ activeTab: state.activeTab, filters: state.filters, groupScores: state.groupScores, knockoutScores: state.knockoutScores });
+    }
+
+    function scheduleRemoteSave() {
+      if (!isRemoteReady()) return;
+      window.clearTimeout(remoteSaveTimer);
+      remoteSaveTimer = window.setTimeout(function () { saveRemoteState(false); }, 350);
+    }
+
+    async function saveRemoteState(force) {
+      if (!isRemoteReady()) return;
+      var snapshot = buildRemoteSnapshot();
+      if (!force && snapshot === lastRemoteSnapshot) return;
+      var payload = {
+        user_id: authState.user.id,
+        email: normalizeEmail(authState.user.email),
+        group_scores: state.groupScores,
+        knockout_scores: state.knockoutScores,
+        active_tab: state.activeTab,
+        filters: state.filters
+      };
+      var response = await supabaseClient.from(TRACKER_TABLE).upsert(payload, { onConflict: 'user_id' });
+      if (!response.error) lastRemoteSnapshot = snapshot;
+    }
+
+    function bindEvents() {
+      var tabButtons = root.querySelectorAll('[data-tab]');
+      tabButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.activeTab = button.getAttribute('data-tab');
+          render();
+        });
+      });
+
+      var groupFilters = root.querySelectorAll('[data-filter-group]');
+      groupFilters.forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.filters.group = button.getAttribute('data-filter-group');
+          render();
+        });
+      });
+
+      var scoreInputs = root.querySelectorAll('[data-score-phase]');
+      scoreInputs.forEach(function (input) {
+        input.addEventListener('input', function () {
+          var phase = input.getAttribute('data-score-phase');
+          var matchId = input.getAttribute('data-match-id');
+          var side = input.getAttribute('data-team-side');
+          var source = phase === 'group' ? state.groupScores : state.knockoutScores;
+          if (!source[matchId]) source[matchId] = { home: '', away: '', tiebreakWinner: '' };
+          source[matchId][side] = input.value === '' ? '' : String(Math.max(0, Number(input.value)));
+          if (phase === 'ko') {
+            var score = source[matchId];
+            if (!isFilledScore(score) || Number(score.home) !== Number(score.away)) source[matchId].tiebreakWinner = '';
+          }
+          render();
+        });
+      });
+
+      var tiebreakInputs = root.querySelectorAll('[data-action="tiebreak"]');
+      tiebreakInputs.forEach(function (select) {
+        select.addEventListener('change', function () {
+          var matchId = select.getAttribute('data-match-id');
+          if (!state.knockoutScores[matchId]) state.knockoutScores[matchId] = { home: '', away: '', tiebreakWinner: '' };
+          state.knockoutScores[matchId].tiebreakWinner = select.value;
+          render();
+        });
+      });
+
+      var authInput = root.querySelector('[data-auth-input="email"]');
+      if (authInput) {
+        authInput.addEventListener('input', function () {
+          authState.emailInput = authInput.value;
+        });
+      }
+
+      var authActions = root.querySelectorAll('[data-auth-action]');
+      authActions.forEach(function (element) {
+        element.addEventListener('click', function () {
+          var action = element.getAttribute('data-auth-action');
+          if (action === 'send-link') sendMagicLink();
+          if (action === 'signout') signOut();
+        });
+      });
+
+      var actions = root.querySelectorAll('[data-action]');
+      actions.forEach(function (element) {
+        var action = element.getAttribute('data-action');
+        if (action === 'export') element.addEventListener('click', exportState);
+        else if (action === 'import-file') element.addEventListener('change', importStateFile);
+      });
+    }
+
+    async function sendMagicLink() {
+      var email = normalizeEmail(authState.emailInput);
+      if (!email) {
+        authState.message = 'Escribe un correo valido.';
+        authState.messageTone = 'error';
+        render();
+        return;
+      }
+      if (ALLOWED_EMAILS.indexOf(email) === -1) {
+        authState.message = 'Ese correo no esta autorizado para este cronograma.';
+        authState.messageTone = 'error';
+        render();
+        return;
+      }
+      authState.message = 'Enviando enlace magico...';
+      authState.messageTone = 'info';
+      render();
+      var response = await supabaseClient.auth.signInWithOtp({
+        email: email,
+        options: { emailRedirectTo: MAGIC_LINK_REDIRECT_URL }
+      });
+      if (response.error) {
+        authState.message = response.error.message || 'No se pudo enviar el enlace magico.';
+        authState.messageTone = 'error';
+      } else {
+        authState.message = 'Revisa tu correo y abre el enlace magico desde el mismo dispositivo.';
+        authState.messageTone = 'success';
+      }
+      render();
+    }
+
+    async function signOut() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      authState.status = 'anonymous';
+      authState.user = null;
+      authState.message = 'Sesion cerrada.';
+      authState.messageTone = 'info';
+      render();
+    }
+
+    function exportState() {
+      var payload = JSON.stringify({ groupScores: state.groupScores, knockoutScores: state.knockoutScores }, null, 2);
+      var blob = new Blob([payload], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'mundial-2026-seguimiento.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+
+
+    function importStateFile(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        try {
+          var parsed = JSON.parse(loadEvent.target.result);
+          state.groupScores = parsed.groupScores || {};
+          state.knockoutScores = parsed.knockoutScores || {};
+          render();
+        } catch (error) {
+          window.alert('El archivo no tiene un JSON valido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function formatDate(dateString) {
+      var parts = dateString.split('-');
+      var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value == null ? '' : value);
+    }
+  })();
+</script>
